@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Repository — India Coverage</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<style>
+  :root{
+    --blue:#2563eb; --blue-dark:#1d4ed8; --bg:#f4f6f9; --card:#ffffff;
+    --border:#e2e6ec; --text:#1f2430; --muted:#6b7280; --green:#16a34a; --red:#dc2626;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);}
+  header{background:var(--card);border-bottom:1px solid var(--border);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  header h1{font-size:18px;margin:0;font-weight:700;}
+  header .sub{font-size:12px;color:var(--muted);margin-top:2px;}
+  .header-actions{display:flex;gap:8px;align-items:center;}
+  .pill{font-size:11px;padding:4px 10px;border-radius:999px;font-weight:600;}
+  .pill.ok{background:#dcfce7;color:#15803d;}
+  .pill.warn{background:#fef3c7;color:#92400e;}
+  nav{display:flex;gap:4px;background:var(--card);padding:6px;border-bottom:1px solid var(--border);}
+  nav button{border:none;background:transparent;padding:9px 16px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;}
+  nav button.active{background:var(--blue);color:#fff;}
+  main{padding:20px;max-width:1320px;margin:0 auto;}
+  .banner{background:#fef3c7;border:1px solid #fde68a;color:#92400e;padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+  .banner button{background:#92400e;color:#fff;border:none;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-weight:600;}
+  .grid{display:grid;gap:16px;}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px;}
+  .stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;}
+  .stat-card .num{font-size:24px;font-weight:800;}
+  .stat-card .label{font-size:12px;color:var(--muted);margin-top:2px;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;}
+  .card h2{font-size:15px;margin:0 0 12px;}
+  #map{height:560px;border-radius:10px;width:100%;}
+  .cluster-pin{background:transparent;border:none;}
+  .cluster-pin-inner{border-radius:50%;border:2px solid #fff;color:#fff;font-weight:700;font-size:13px;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer;}
+  .map-popup-list{max-height:230px;overflow-y:auto;min-width:210px;}
+  .map-popup-list .item{padding:7px 0;border-top:1px solid #eee;}
+  .map-popup-list .item:first-of-type{border-top:none;}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+  table{width:100%;min-width:760px;border-collapse:collapse;font-size:13px;}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);white-space:nowrap;}
+  td.name-cell{display:flex;align-items:center;gap:8px;white-space:nowrap;}
+  th{font-size:11.5px;text-transform:uppercase;color:var(--muted);font-weight:700;}
+  tr:hover td{background:#f8fafc;}
+  .seg-badge{padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;display:inline-block;}
+  .toolbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+  .toolbar input, .toolbar select{padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-size:13px;}
+  .toolbar input[type=text]{flex:1;min-width:180px;}
+  .btn{background:var(--blue);color:#fff;border:none;padding:9px 16px;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;}
+  .btn.secondary{background:#fff;color:var(--text);border:1px solid var(--border);}
+  .btn.danger{background:#fff;color:var(--red);border:1px solid #fecaca;}
+  .btn:hover{opacity:.92;}
+  .icon-btn{border:none;background:transparent;cursor:pointer;font-size:13px;padding:4px 8px;border-radius:6px;}
+  .icon-btn.edit{color:var(--blue);}
+  .icon-btn.del{color:var(--red);}
+  .icon-btn.qr{color:#7c3aed;}
+  form .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+  form .row.full{grid-template-columns:1fr;}
+  form label{display:block;font-size:12.5px;font-weight:600;margin-bottom:5px;color:#374151;}
+  form input, form select, form textarea{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;font-family:inherit;}
+  form input[type=radio], form input[type=checkbox]{width:auto;padding:0;}
+  form textarea{resize:vertical;min-height:64px;}
+  .req{color:var(--red);}
+  .form-actions{display:flex;gap:10px;margin-top:6px;}
+  #settingsPanel{display:none;border:2px solid var(--blue);margin-bottom:16px;}
+  #settingsPanel h3{margin:0 0 6px;font-size:16px;}
+  #settingsPanel p{font-size:12.5px;color:var(--muted);margin:0 0 14px;}
+  #settingsUrl{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:13px;}
+  .thumb{width:36px;height:36px;border-radius:6px;object-fit:cover;border:1px solid var(--border);vertical-align:middle;margin-right:8px;flex-shrink:0;}
+  .empty{text-align:center;padding:40px 10px;color:var(--muted);font-size:13.5px;}
+  .photo-preview{margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .photo-preview img{width:64px;height:64px;border-radius:8px;object-fit:cover;border:1px solid var(--border);}
+  .photo-thumb-item{position:relative;display:inline-block;}
+  .photo-thumb-item .rm{position:absolute;top:-6px;right:-6px;background:#e74c3c;color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;line-height:18px;text-align:center;cursor:pointer;padding:0;}
+  .photo-input-row{display:flex;gap:8px;align-items:stretch;}
+  .photo-input-row input[type=file]{flex:1;min-width:0;}
+  .btn.camera{background:#fff;color:var(--blue);border:1px solid var(--blue);white-space:nowrap;flex-shrink:0;}
+  #cameraOverlay{display:none;position:fixed;inset:0;background:rgba(15,20,30,.88);z-index:1000;align-items:center;justify-content:center;padding:16px;}
+  #cameraOverlay.open{display:flex;}
+  .camera-modal{background:#0f1117;border-radius:14px;padding:14px;max-width:480px;width:100%;}
+  .camera-modal video{width:100%;max-height:60vh;border-radius:10px;background:#000;display:block;}
+  .camera-modal .cam-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center;}
+  .camera-modal .cam-actions button{flex:1;min-width:100px;padding:11px 14px;border-radius:9px;font-size:13.5px;font-weight:600;border:none;cursor:pointer;}
+  .camera-modal .cam-capture{background:var(--blue);color:#fff;}
+  .camera-modal .cam-switch{background:#2a2f3a;color:#fff;}
+  .camera-modal .cam-close{background:#2a2f3a;color:#fff;flex:0 0 auto;min-width:80px;}
+  .camera-modal .cam-status{color:#cbd5e1;font-size:12px;text-align:center;margin-top:8px;min-height:16px;}
+  .camera-modal .cam-error{color:#fca5a5;font-size:12.5px;text-align:center;margin-top:10px;line-height:1.5;}
+  footer{text-align:center;color:var(--muted);font-size:11.5px;padding:24px;}
+  @media (max-width:700px){ form .row{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📇 Customer Repository</h1>
+    <div class="sub">Visiting-card contacts, segments &amp; India coverage</div>
+  </div>
+  <div class="header-actions">
+    <span id="userPill" class="pill" style="display:none;background:#eef2ff;color:#3730a3;">👤</span>
+    <span id="connPill" class="pill warn">Demo data (not connected)</span>
+    <button class="btn secondary" id="switchUserBtn" onclick="openLogin()" style="display:none;">Switch User</button>
+    <button class="btn secondary" onclick="openSettings()">⚙ Settings</button>
+    <button class="btn secondary" onclick="refreshAll()">↻ Refresh</button>
+  </div>
+</header>
+
+<nav>
+  <button class="active" data-tab="dashboard" onclick="showTab('dashboard')">Dashboard / Map</button>
+  <button data-tab="customers" onclick="showTab('customers')">Customers</button>
+  <button data-tab="add" onclick="showTab('add')">+ Add Customer</button>
+</nav>
+
+<main>
+
+  <div class="card" id="loginPanel" style="display:none;border:2px solid #6366f1;">
+    <h3>Who are you?</h3>
+    <p>This sheet is shared by multiple people — each person has their own customer list. Enter your name and a PIN. First time using that name? It's created automatically with that PIN. <strong>This is a light gate, not real security</strong> — anyone who knows a name+PIN can see that person's data, so don't reuse a sensitive password here.</p>
+    <div style="display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:160px;"><label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:5px;color:#374151;">Your name</label><input type="text" id="loginName" placeholder="e.g. Rizu" autocomplete="off" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:13px;"></div>
+      <div style="flex:1;min-width:120px;"><label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:5px;color:#374151;">PIN</label><input type="password" id="loginPin" placeholder="e.g. 1234" autocomplete="off" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:13px;"></div>
+    </div>
+    <div id="loginStatus" style="font-size:12px;margin-top:4px;"></div>
+    <div class="form-actions">
+      <button class="btn" onclick="submitLogin()">Continue</button>
+      <button class="btn secondary" id="loginCloseBtn" onclick="closeLogin()" style="display:none;">Cancel</button>
+    </div>
+  </div>
+
+  <div class="card" id="settingsPanel">
+    <h3>Connect your Google Sheet</h3>
+    <p>Paste the Web App URL from your Apps Script deployment (see SETUP_INSTRUCTIONS.md). Until connected, the tool shows demo data only.</p>
+    <input type="text" id="settingsUrl" placeholder="https://script.google.com/macros/s/.../exec">
+    <div id="settingsStatus" style="font-size:12px;margin-top:8px;"></div>
+    <div class="form-actions">
+      <button class="btn" onclick="saveSettings()">Save &amp; Test</button>
+      <button class="btn secondary" onclick="closeSettings()">Close</button>
+    </div>
+  </div>
+
+  <div id="banner" class="banner" style="display:none;">
+    <span>You're viewing <strong>demo data</strong>. Connect your Google Sheet to start tracking real customers.</span>
+    <button onclick="openSettings()">Connect Sheet</button>
+  </div>
+
+  <div class="card" id="qrPanel" style="display:none;max-width:360px;margin:0 auto 16px;text-align:center;">
+    <h3>QR code for <span id="qrContactName"></span></h3>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 14px;">Scan this with your phone's camera app — iPhone and Android will both recognize it and offer to save this person straight to your contacts.</p>
+    <div id="qrCodeContainer" style="display:flex;justify-content:center;padding:10px;background:#fff;"></div>
+    <div class="form-actions" style="margin-top:14px;justify-content:center;">
+      <button class="btn" onclick="downloadQrCode()">⬇ Download</button>
+      <button class="btn secondary" onclick="closeQrPanel()">Close</button>
+    </div>
+  </div>
+
+  <div id="cameraOverlay">
+    <div class="camera-modal">
+      <video id="cameraVideo" autoplay playsinline muted></video>
+      <div id="cameraStatus" class="cam-status"></div>
+      <div class="cam-actions">
+        <button type="button" class="cam-switch" onclick="switchCameraFacing()">🔄 Flip</button>
+        <button type="button" class="cam-capture" onclick="capturePhotoFromCamera()">📸 Capture</button>
+        <button type="button" class="cam-close" onclick="closeCameraCapture()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section id="tab-dashboard">
+    <div class="stats" id="statsRow"></div>
+    <div class="card">
+      <h2>Coverage map — India</h2>
+      <div id="map"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
+
+  <!-- CUSTOMERS -->
+  <section id="tab-customers" style="display:none;">
+    <div class="card">
+      <div class="toolbar">
+        <input type="text" id="searchBox" placeholder="Search name, company, city…" oninput="renderTable()">
+        <select id="segFilter" onchange="renderTable()"><option value="">All segments</option></select>
+        <select id="stateFilter" onchange="renderTable()"><option value="">All states</option></select>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr>
+            <th>Name</th><th>Designation</th><th>Company</th><th>City / State</th><th>Segment</th><th>Phone</th><th>Date Met</th><th></th>
+          </tr></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div id="emptyState" class="empty" style="display:none;">No customers yet. Add your first one →</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADD / EDIT -->
+  <section id="tab-add" style="display:none;">
+    <div class="card" style="max-width:760px;margin:0 auto;">
+      <h2 id="formTitle">Add Customer</h2>
+      <p style="font-size:12px;color:var(--muted);margin-top:-6px;">Tip: upload the visiting card photo below — it's scanned automatically and fills in what it can. OCR isn't perfect, so double-check the fields before saving.</p>
+      <form id="custForm" onsubmit="handleSubmit(event)">
+        <input type="hidden" id="f_id">
+        <div class="row">
+          <div><label>Full Name <span class="req">*</span></label><input id="f_name" required></div>
+          <div><label>Company</label><input id="f_company"></div>
+        </div>
+        <div class="row">
+          <div><label>Designation</label><input id="f_designation"></div>
+          <div><label>Segment <span class="req">*</span></label>
+            <select id="f_segment" required onchange="onSegmentChange()"></select>
+          </div>
+        </div>
+        <div class="row full">
+          <div><label>Sub-segment <span style="font-size:11px;color:var(--muted);font-weight:400;">(only applies to some segments)</span></label>
+            <select id="f_subsegment"><option value="">—</option></select>
+          </div>
+        </div>
+        <div class="row">
+          <div><label>Phone</label><input id="f_phone"></div>
+          <div><label>Email</label><input id="f_email" type="email"></div>
+        </div>
+        <div class="row">
+          <div><label>City <span class="req">*</span></label><input id="f_city" list="cityList" required oninput="onCityInput()"></div>
+          <div><label>State</label><select id="f_state"></select></div>
+        </div>
+        <datalist id="cityList"></datalist>
+        <div class="row full">
+          <div><label>Address</label><input id="f_address" placeholder="Street / area (optional)"></div>
+        </div>
+        <div class="row">
+          <div><label>Date Met</label><input id="f_datemet" type="date"></div>
+          <div>
+            <label>Visiting card photo(s) — front &amp; back supported (auto-fills fields below)</label>
+            <div class="photo-input-row">
+              <input id="f_photo" type="file" accept="image/*" multiple onchange="onPhotoChange(event)">
+              <button type="button" class="btn camera" onclick="openCameraCapture()">📷 Use Camera</button>
+            </div>
+            <input id="f_photo_camera_fallback" type="file" accept="image/*" capture="environment" multiple style="display:none;" onchange="onPhotoChange(event)">
+          </div>
+        </div>
+        <div class="photo-preview" id="photoPreview" style="display:none;"></div>
+        <div id="ocrStatus" style="display:none;font-size:12px;color:var(--muted);margin:4px 0;"></div>
+        <div id="ocrRawWrap" style="display:none;margin-bottom:12px;">
+          <label style="cursor:pointer;color:var(--blue);font-size:12px;font-weight:600;" onclick="toggleOcrRaw()">▸ Show raw scanned text (for checking/correcting fields)</label>
+          <textarea id="ocrRawText" readonly style="display:none;font-size:11.5px;color:var(--muted);min-height:90px;margin-top:6px;"></textarea>
+        </div>
+        <div class="row full" id="visibilitySection">
+          <div>
+            <label>Visibility</label>
+            <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:2px;">
+              <label style="font-weight:400;display:inline-flex;align-items:center;gap:6px;"><input type="radio" name="visibility" value="personal" checked onchange="onVisibilityChange()"> Personal (only my list)</label>
+              <label style="font-weight:400;display:inline-flex;align-items:center;gap:6px;"><input type="radio" name="visibility" value="shareable" onchange="onVisibilityChange()"> Shareable (also add to other users)</label>
+            </div>
+            <div id="shareSection" style="display:none;margin-top:10px;padding:10px;border:1px solid var(--border);border-radius:8px;">
+              <label style="margin-bottom:6px;">Share with</label>
+              <div id="shareUserList" style="font-size:13px;color:var(--muted);"></div>
+            </div>
+          </div>
+        </div>
+        <div class="row full">
+          <div><label>Notes</label><textarea id="f_notes" placeholder="What you discussed, follow-ups, etc."></textarea></div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn" id="submitBtn">Save Customer</button>
+          <button type="button" class="btn secondary" onclick="resetForm()">Clear</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer>Customer Repository Tool · data lives in your Google Sheet</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ======================= CONFIG / CONSTANTS ======================= */
+var SEGMENTS = ['Retail','Manufacturing','Healthcare','IT/Tech','FMCG','Real Estate','Education',
+  'Energy Intensive Industries','Process Industries','Discrete Manufacturing','Infrastructure & Utilities','Renewable & Energy Users',
+  'Other'];
+var SEG_COLORS = {
+  'Retail':'#e74c3c','Manufacturing':'#8e44ad','Healthcare':'#16a085','IT/Tech':'#2980b9',
+  'FMCG':'#f39c12','Real Estate':'#d35400','Education':'#27ae60',
+  'Energy Intensive Industries':'#c0392b','Process Industries':'#1abc9c','Discrete Manufacturing':'#2c3e50',
+  'Infrastructure & Utilities':'#f1c40f','Renewable & Energy Users':'#2ecc71',
+  'Other':'#7f8c8d'
+};
+// Finer-grained sub-segments for the newer industry categories above. Older
+// segments (Retail, Manufacturing, etc.) intentionally have none — the
+// Sub-segment dropdown just stays empty/disabled for those.
+var SUBSEGMENTS_BY_CATEGORY = {
+  'Energy Intensive Industries': ['Steel','Cement','Chemicals','Paper','Textiles'],
+  'Process Industries': ['Food & Beverage','Pharmaceuticals','Chemicals','Dairy'],
+  'Discrete Manufacturing': ['Automotive','Electronics','Engineering','Electrical Equipment'],
+  'Infrastructure & Utilities': ['Water Treatment','Industrial Parks','Commercial Utilities'],
+  'Renewable & Energy Users': ['Solar Developers','BESS Operators','Open Access Consumers']
+};
+var STATES = ['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana',
+  'Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya',
+  'Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura',
+  'Uttar Pradesh','Uttarakhand','West Bengal','Andaman & Nicobar','Chandigarh','Dadra & Nagar Haveli and Daman & Diu',
+  'Delhi','Jammu & Kashmir','Ladakh','Lakshadweep','Puducherry'];
+
+var CITY_DB = {
+  'visakhapatnam':{state:'Andhra Pradesh',lat:17.6868,lng:83.2185},'vijayawada':{state:'Andhra Pradesh',lat:16.5062,lng:80.6480},
+  'guntur':{state:'Andhra Pradesh',lat:16.3067,lng:80.4365},'tirupati':{state:'Andhra Pradesh',lat:13.6288,lng:79.4192},
+  'nellore':{state:'Andhra Pradesh',lat:14.4426,lng:79.9865},'kakinada':{state:'Andhra Pradesh',lat:16.9891,lng:82.2475},
+  'kurnool':{state:'Andhra Pradesh',lat:15.8281,lng:78.0373},
+  'itanagar':{state:'Arunachal Pradesh',lat:27.0844,lng:93.6053},
+  'guwahati':{state:'Assam',lat:26.1445,lng:91.7362},'dibrugarh':{state:'Assam',lat:27.4728,lng:94.9120},
+  'silchar':{state:'Assam',lat:24.8333,lng:92.7789},'jorhat':{state:'Assam',lat:26.7509,lng:94.2037},
+  'patna':{state:'Bihar',lat:25.5941,lng:85.1376},'gaya':{state:'Bihar',lat:24.7955,lng:84.9994},
+  'bhagalpur':{state:'Bihar',lat:25.2425,lng:87.0079},'muzaffarpur':{state:'Bihar',lat:26.1225,lng:85.3906},
+  'raipur':{state:'Chhattisgarh',lat:21.2514,lng:81.6296},'bhilai':{state:'Chhattisgarh',lat:21.2095,lng:81.4285},
+  'bilaspur':{state:'Chhattisgarh',lat:22.0797,lng:82.1409},'durg':{state:'Chhattisgarh',lat:21.1904,lng:81.2849},
+  'panaji':{state:'Goa',lat:15.4909,lng:73.8278},'margao':{state:'Goa',lat:15.2832,lng:73.9862},
+  'vasco da gama':{state:'Goa',lat:15.3955,lng:73.8157},
+  'ahmedabad':{state:'Gujarat',lat:23.0225,lng:72.5714},'surat':{state:'Gujarat',lat:21.1702,lng:72.8311},
+  'vadodara':{state:'Gujarat',lat:22.3072,lng:73.1812},'rajkot':{state:'Gujarat',lat:22.3039,lng:70.8022},
+  'bhavnagar':{state:'Gujarat',lat:21.7645,lng:72.1519},'jamnagar':{state:'Gujarat',lat:22.4707,lng:70.0577},
+  'gandhinagar':{state:'Gujarat',lat:23.2156,lng:72.6369},
+  'gurugram':{state:'Haryana',lat:28.4595,lng:77.0266},'gurgaon':{state:'Haryana',lat:28.4595,lng:77.0266},
+  'faridabad':{state:'Haryana',lat:28.4089,lng:77.3178},'panipat':{state:'Haryana',lat:29.3909,lng:76.9635},
+  'ambala':{state:'Haryana',lat:30.3782,lng:76.7767},'hisar':{state:'Haryana',lat:29.1492,lng:75.7217},
+  'karnal':{state:'Haryana',lat:29.6857,lng:76.9905},
+  'shimla':{state:'Himachal Pradesh',lat:31.1048,lng:77.1734},'manali':{state:'Himachal Pradesh',lat:32.2432,lng:77.1892},
+  'dharamshala':{state:'Himachal Pradesh',lat:32.2190,lng:76.3234},
+  'ranchi':{state:'Jharkhand',lat:23.3441,lng:85.3096},'jamshedpur':{state:'Jharkhand',lat:22.8046,lng:86.2029},
+  'dhanbad':{state:'Jharkhand',lat:23.7957,lng:86.4304},'bokaro':{state:'Jharkhand',lat:23.6693,lng:86.1511},
+  'bengaluru':{state:'Karnataka',lat:12.9716,lng:77.5946},'bangalore':{state:'Karnataka',lat:12.9716,lng:77.5946},
+  'mysuru':{state:'Karnataka',lat:12.2958,lng:76.6394},'mysore':{state:'Karnataka',lat:12.2958,lng:76.6394},
+  'hubballi':{state:'Karnataka',lat:15.3647,lng:75.1240},'mangaluru':{state:'Karnataka',lat:12.9141,lng:74.8560},
+  'mangalore':{state:'Karnataka',lat:12.9141,lng:74.8560},'belagavi':{state:'Karnataka',lat:15.8497,lng:74.4977},
+  'davanagere':{state:'Karnataka',lat:14.4644,lng:75.9218},
+  'thiruvananthapuram':{state:'Kerala',lat:8.5241,lng:76.9366},'trivandrum':{state:'Kerala',lat:8.5241,lng:76.9366},
+  'kochi':{state:'Kerala',lat:9.9312,lng:76.2673},'cochin':{state:'Kerala',lat:9.9312,lng:76.2673},
+  'kozhikode':{state:'Kerala',lat:11.2588,lng:75.7804},'calicut':{state:'Kerala',lat:11.2588,lng:75.7804},
+  'thrissur':{state:'Kerala',lat:10.5276,lng:76.2144},'kollam':{state:'Kerala',lat:8.8932,lng:76.6141},
+  'bhopal':{state:'Madhya Pradesh',lat:23.2599,lng:77.4126},'indore':{state:'Madhya Pradesh',lat:22.7196,lng:75.8577},
+  'jabalpur':{state:'Madhya Pradesh',lat:23.1815,lng:79.9864},'gwalior':{state:'Madhya Pradesh',lat:26.2183,lng:78.1828},
+  'ujjain':{state:'Madhya Pradesh',lat:23.1765,lng:75.7885},
+  'mumbai':{state:'Maharashtra',lat:19.0760,lng:72.8777},'pune':{state:'Maharashtra',lat:18.5204,lng:73.8567},
+  'nagpur':{state:'Maharashtra',lat:21.1458,lng:79.0882},'nashik':{state:'Maharashtra',lat:19.9975,lng:73.7898},
+  'aurangabad':{state:'Maharashtra',lat:19.8762,lng:75.3433},'solapur':{state:'Maharashtra',lat:17.6599,lng:75.9064},
+  'thane':{state:'Maharashtra',lat:19.2183,lng:72.9781},'navi mumbai':{state:'Maharashtra',lat:19.0330,lng:73.0297},
+  'imphal':{state:'Manipur',lat:24.8170,lng:93.9368},
+  'shillong':{state:'Meghalaya',lat:25.5788,lng:91.8933},
+  'aizawl':{state:'Mizoram',lat:23.7271,lng:92.7176},
+  'kohima':{state:'Nagaland',lat:25.6751,lng:94.1086},
+  'bhubaneswar':{state:'Odisha',lat:20.2961,lng:85.8245},'cuttack':{state:'Odisha',lat:20.4625,lng:85.8828},
+  'rourkela':{state:'Odisha',lat:22.2604,lng:84.8536},'berhampur':{state:'Odisha',lat:19.3149,lng:84.7941},
+  'ludhiana':{state:'Punjab',lat:30.9010,lng:75.8573},'amritsar':{state:'Punjab',lat:31.6340,lng:74.8723},
+  'jalandhar':{state:'Punjab',lat:31.3260,lng:75.5762},'patiala':{state:'Punjab',lat:30.3398,lng:76.3869},
+  'mohali':{state:'Punjab',lat:30.7046,lng:76.7179},'chandigarh':{state:'Chandigarh',lat:30.7333,lng:76.7794},
+  'jaipur':{state:'Rajasthan',lat:26.9124,lng:75.7873},'jodhpur':{state:'Rajasthan',lat:26.2389,lng:73.0243},
+  'udaipur':{state:'Rajasthan',lat:24.5854,lng:73.7125},'kota':{state:'Rajasthan',lat:25.2138,lng:75.8648},
+  'ajmer':{state:'Rajasthan',lat:26.4499,lng:74.6399},'bikaner':{state:'Rajasthan',lat:28.0229,lng:73.3119},
+  'gangtok':{state:'Sikkim',lat:27.3389,lng:88.6065},
+  'chennai':{state:'Tamil Nadu',lat:13.0827,lng:80.2707},'coimbatore':{state:'Tamil Nadu',lat:11.0168,lng:76.9558},
+  'madurai':{state:'Tamil Nadu',lat:9.9252,lng:78.1198},'tiruchirappalli':{state:'Tamil Nadu',lat:10.7905,lng:78.7047},
+  'trichy':{state:'Tamil Nadu',lat:10.7905,lng:78.7047},'salem':{state:'Tamil Nadu',lat:11.6643,lng:78.1460},
+  'tirunelveli':{state:'Tamil Nadu',lat:8.7139,lng:77.7567},'vellore':{state:'Tamil Nadu',lat:12.9165,lng:79.1325},
+  'hyderabad':{state:'Telangana',lat:17.3850,lng:78.4867},'warangal':{state:'Telangana',lat:17.9689,lng:79.5941},
+  'nizamabad':{state:'Telangana',lat:18.6725,lng:78.0941},
+  'agartala':{state:'Tripura',lat:23.8315,lng:91.2868},
+  'lucknow':{state:'Uttar Pradesh',lat:26.8467,lng:80.9462},'kanpur':{state:'Uttar Pradesh',lat:26.4499,lng:80.3319},
+  'agra':{state:'Uttar Pradesh',lat:27.1767,lng:78.0081},'varanasi':{state:'Uttar Pradesh',lat:25.3176,lng:82.9739},
+  'meerut':{state:'Uttar Pradesh',lat:28.9845,lng:77.7064},'prayagraj':{state:'Uttar Pradesh',lat:25.4358,lng:81.8463},
+  'allahabad':{state:'Uttar Pradesh',lat:25.4358,lng:81.8463},'ghaziabad':{state:'Uttar Pradesh',lat:28.6692,lng:77.4538},
+  'noida':{state:'Uttar Pradesh',lat:28.5355,lng:77.3910},'bareilly':{state:'Uttar Pradesh',lat:28.3670,lng:79.4304},
+  'aligarh':{state:'Uttar Pradesh',lat:27.8974,lng:78.0880},'moradabad':{state:'Uttar Pradesh',lat:28.8389,lng:78.7378},
+  'gorakhpur':{state:'Uttar Pradesh',lat:26.7606,lng:83.3732},
+  'dehradun':{state:'Uttarakhand',lat:30.3165,lng:78.0322},'haridwar':{state:'Uttarakhand',lat:29.9457,lng:78.1642},
+  'nainital':{state:'Uttarakhand',lat:29.3803,lng:79.4636},'rishikesh':{state:'Uttarakhand',lat:30.0869,lng:78.2676},
+  'kolkata':{state:'West Bengal',lat:22.5726,lng:88.3639},'howrah':{state:'West Bengal',lat:22.5958,lng:88.2636},
+  'durgapur':{state:'West Bengal',lat:23.5204,lng:87.3119},'siliguri':{state:'West Bengal',lat:26.7271,lng:88.3953},
+  'asansol':{state:'West Bengal',lat:23.6739,lng:86.9524},
+  'delhi':{state:'Delhi',lat:28.7041,lng:77.1025},'new delhi':{state:'Delhi',lat:28.6139,lng:77.2090},
+  'srinagar':{state:'Jammu & Kashmir',lat:34.0837,lng:74.7973},'jammu':{state:'Jammu & Kashmir',lat:32.7266,lng:74.8570},
+  'leh':{state:'Ladakh',lat:34.1526,lng:77.5770},
+  'puducherry':{state:'Puducherry',lat:11.9416,lng:79.8083},'pondicherry':{state:'Puducherry',lat:11.9416,lng:79.8083},
+  'port blair':{state:'Andaman & Nicobar',lat:11.6234,lng:92.7265}
+};
+
+var DEMO_CUSTOMERS = [
+  {ID:'demo1',Name:'Rahul Mehta',Company:'Mehta Textiles',Designation:'Director',Phone:'9820012345',Email:'rahul@mehtatex.in',Address:'',City:'Mumbai',State:'Maharashtra',Segment:'Retail',Lat:19.0760,Lng:72.8777,Notes:'Met at trade fair, interested in bulk order.',DateMet:'2026-05-12',DateAdded:'2026-05-12T10:00:00Z',PhotoThumb:''},
+  {ID:'demo2',Name:'Sandeep Iyer',Company:'Iyer Pharma Pvt Ltd',Designation:'Procurement Head',Phone:'9845098450',Email:'sandeep@iyerpharma.com',Address:'',City:'Bengaluru',State:'Karnataka',Segment:'Healthcare',Lat:12.9716,Lng:77.5946,Notes:'Wants quote for Q3.',DateMet:'2026-05-20',DateAdded:'2026-05-20T10:00:00Z',PhotoThumb:''},
+  {ID:'demo3',Name:'Priya Nair',Company:'TechNova Solutions',Designation:'CTO',Phone:'9447712345',Email:'priya@technova.io',Address:'',City:'Kochi',State:'Kerala',Segment:'IT/Tech',Lat:9.9312,Lng:76.2673,Notes:'Potential SaaS partner.',DateMet:'2026-06-01',DateAdded:'2026-06-01T10:00:00Z',PhotoThumb:''},
+  {ID:'demo4',Name:'Arjun Khanna',Company:'Khanna Foods',Designation:'Founder',Phone:'9999912345',Email:'arjun@khannafoods.in',Address:'',City:'Delhi',State:'Delhi',Segment:'FMCG',Lat:28.7041,Lng:77.1025,Notes:'',DateMet:'2026-06-10',DateAdded:'2026-06-10T10:00:00Z',PhotoThumb:''},
+  {ID:'demo5',Name:'Kavita Rao',Company:'BuildRight Constructions',Designation:'VP Sales',Phone:'9000098765',Email:'kavita@buildright.in',Address:'',City:'Hyderabad',State:'Telangana',Segment:'Real Estate',Lat:17.3850,Lng:78.4867,Notes:'',DateMet:'2026-06-14',DateAdded:'2026-06-14T10:00:00Z',PhotoThumb:''}
+];
+
+/* ======================= STATE ======================= */
+function safeGetStorage(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+function safeSetStorage(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+function safeRemoveStorage(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+var appsScriptUrl = safeGetStorage('csb_apps_script_url') || '';
+var isDemoMode = !appsScriptUrl;
+var currentUserName = safeGetStorage('csb_user_name') || '';
+var currentUserPin = safeGetStorage('csb_user_pin') || '';
+var customers = [];
+var map, markerLayer;
+
+function hasUserCreds() { return !!(currentUserName && currentUserPin); }
+
+/* ======================= INIT ======================= */
+window.addEventListener('DOMContentLoaded', function () {
+  populateStaticSelects();
+  onSegmentChange();
+  updateUserPill();
+  initMap();
+  refreshAll();
+  document.getElementById('f_datemet').valueAsDate = new Date();
+});
+
+function populateStaticSelects() {
+  var segSel = document.getElementById('f_segment');
+  var segFilter = document.getElementById('segFilter');
+  SEGMENTS.forEach(function (s) {
+    segSel.innerHTML += '<option value="'+s+'">'+s+'</option>';
+    segFilter.innerHTML += '<option value="'+s+'">'+s+'</option>';
+  });
+  var stateSel = document.getElementById('f_state');
+  var stateFilter = document.getElementById('stateFilter');
+  stateSel.innerHTML = '<option value="">Select state…</option>';
+  STATES.forEach(function (s) {
+    stateSel.innerHTML += '<option value="'+s+'">'+s+'</option>';
+    stateFilter.innerHTML += '<option value="'+s+'">'+s+'</option>';
+  });
+  var cityList = document.getElementById('cityList');
+  Object.keys(CITY_DB).forEach(function (k) {
+    cityList.innerHTML += '<option value="'+capitalize(k)+'">';
+  });
+}
+
+function capitalize(str) {
+  return str.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+}
+
+// Repopulates the Sub-segment dropdown to match whichever Segment is
+// selected, preserving the current value when it's still valid (e.g. when
+// called while loading an existing customer for edit) and disabling the
+// field when the chosen segment has no sub-segments of its own.
+function onSegmentChange() {
+  var seg = document.getElementById('f_segment').value;
+  var subSel = document.getElementById('f_subsegment');
+  var options = SUBSEGMENTS_BY_CATEGORY[seg] || [];
+  var prev = subSel.value;
+  subSel.innerHTML = '<option value="">—</option>' + options.map(function (o) {
+    return '<option value="' + o + '">' + o + '</option>';
+  }).join('');
+  subSel.disabled = options.length === 0;
+  if (options.indexOf(prev) !== -1) subSel.value = prev;
+}
+
+/* ======================= TABS ======================= */
+function showTab(tab) {
+  ['dashboard','customers','add'].forEach(function (t) {
+    document.getElementById('tab-'+t).style.display = (t === tab) ? '' : 'none';
+  });
+  document.querySelectorAll('nav button').forEach(function (b) {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  if (tab === 'dashboard' && map) setTimeout(function(){ map.invalidateSize(); }, 50);
+}
+
+/* ======================= SETTINGS ======================= */
+function openSettings() {
+  document.getElementById('settingsUrl').value = appsScriptUrl;
+  document.getElementById('settingsStatus').textContent = '';
+  var panel = document.getElementById('settingsPanel');
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function closeSettings() { document.getElementById('settingsPanel').style.display = 'none'; }
+
+function saveSettings() {
+  var url = document.getElementById('settingsUrl').value.trim();
+  var statusEl = document.getElementById('settingsStatus');
+  if (!url) {
+    safeRemoveStorage('csb_apps_script_url');
+    appsScriptUrl = '';
+    isDemoMode = true;
+    statusEl.textContent = 'Cleared. Showing demo data.';
+    statusEl.style.color = '#92400e';
+    updateConnPill();
+    refreshAll();
+    return;
+  }
+  statusEl.textContent = 'Testing connection…';
+  statusEl.style.color = '#374151';
+  fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+    if (data && data.ok) {
+      safeSetStorage('csb_apps_script_url', url);
+      appsScriptUrl = url;
+      isDemoMode = false;
+      statusEl.textContent = '✓ Connected! Found ' + (data.customers ? data.customers.length : 0) + ' existing customer(s).';
+      statusEl.style.color = '#15803d';
+      updateConnPill();
+      refreshAll();
+      setTimeout(closeSettings, 900);
+    } else {
+      statusEl.textContent = 'Connected, but response looked unexpected. Check Code.gs deployment.';
+      statusEl.style.color = '#b45309';
+    }
+  }).catch(function (err) {
+    statusEl.textContent = '✗ Could not reach that URL. Check it was deployed as "Anyone" access. (' + err.message + ')';
+    statusEl.style.color = '#dc2626';
+  });
+}
+
+function updateConnPill() {
+  var pill = document.getElementById('connPill');
+  var banner = document.getElementById('banner');
+  if (isDemoMode) {
+    pill.textContent = 'Demo data (not connected)';
+    pill.className = 'pill warn';
+    banner.style.display = '';
+  } else {
+    pill.textContent = 'Connected to Google Sheet';
+    pill.className = 'pill ok';
+    banner.style.display = 'none';
+  }
+}
+
+/* ======================= LOGIN (multi-user) ======================= */
+function updateUserPill() {
+  var pill = document.getElementById('userPill');
+  var switchBtn = document.getElementById('switchUserBtn');
+  if (currentUserName && !isDemoMode) {
+    pill.textContent = '👤 ' + currentUserName;
+    pill.style.display = '';
+    switchBtn.style.display = '';
+  } else {
+    pill.style.display = 'none';
+    switchBtn.style.display = 'none';
+  }
+}
+
+function openLogin() {
+  document.getElementById('loginName').value = currentUserName;
+  document.getElementById('loginPin').value = '';
+  document.getElementById('loginStatus').textContent = '';
+  // Only offer a "Cancel" once someone is already logged in — if nobody's
+  // logged in yet there's nothing useful to cancel back to.
+  document.getElementById('loginCloseBtn').style.display = hasUserCreds() ? '' : 'none';
+  var panel = document.getElementById('loginPanel');
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function closeLogin() { document.getElementById('loginPanel').style.display = 'none'; }
+
+function submitLogin() {
+  var name = document.getElementById('loginName').value.trim();
+  var pin = document.getElementById('loginPin').value.trim();
+  var statusEl = document.getElementById('loginStatus');
+  if (!name || !pin) {
+    statusEl.style.color = '#dc2626';
+    statusEl.textContent = 'Enter both your name and a PIN.';
+    return;
+  }
+  statusEl.style.color = '#374151';
+  statusEl.textContent = 'Checking…';
+  currentUserName = name;
+  currentUserPin = pin;
+  safeSetStorage('csb_user_name', name);
+  safeSetStorage('csb_user_pin', pin);
+  updateUserPill();
+  refreshAll();
+}
+
+function logoutUser() {
+  safeRemoveStorage('csb_user_name');
+  safeRemoveStorage('csb_user_pin');
+  currentUserName = '';
+  currentUserPin = '';
+  customers = [];
+  afterDataLoaded();
+  updateUserPill();
+  openLogin();
+}
+
+// Called when the server rejects the stored name/PIN (wrong PIN, or it was
+// cleared). Drops the bad PIN and re-prompts, rather than silently failing.
+function handleAuthError(message) {
+  safeRemoveStorage('csb_user_pin');
+  currentUserPin = '';
+  openLogin();
+  var statusEl = document.getElementById('loginStatus');
+  statusEl.style.color = '#dc2626';
+  statusEl.textContent = message || 'Could not verify your name/PIN — please try again.';
+}
+
+/* ======================= DATA LOAD / SAVE ======================= */
+function refreshAll() {
+  if (isDemoMode) {
+    customers = DEMO_CUSTOMERS.slice();
+    afterDataLoaded();
+    return;
+  }
+  if (!hasUserCreds()) {
+    customers = [];
+    afterDataLoaded();
+    openLogin();
+    return;
+  }
+  var url = appsScriptUrl + '?name=' + encodeURIComponent(currentUserName) + '&pin=' + encodeURIComponent(currentUserPin);
+  fetch(url).then(function (r) { return r.json(); }).then(function (data) {
+    if (data && data.ok) {
+      customers = (data.customers || []).map(normalizeRecord);
+      closeLogin();
+    } else {
+      customers = [];
+      if (data && data.authError) {
+        handleAuthError(data.error);
+      }
+    }
+    afterDataLoaded();
+  }).catch(function () {
+    customers = [];
+    afterDataLoaded();
+  });
+  updateConnPill();
+  updateUserPill();
+}
+
+function normalizeRecord(r) {
+  r.Lat = parseFloat(r.Lat) || null;
+  r.Lng = parseFloat(r.Lng) || null;
+  return r;
+}
+
+function afterDataLoaded() {
+  renderStats();
+  renderTable();
+  renderMap();
+}
+
+function apiCall(payload) {
+  var withCreds = Object.assign({ name: currentUserName, pin: currentUserPin }, payload);
+  return fetch(appsScriptUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(withCreds)
+  }).then(function (r) { return r.json(); });
+}
+
+/* ======================= SHARING (Personal vs Shareable) ======================= */
+function onVisibilityChange() {
+  var picked = document.querySelector('input[name="visibility"]:checked');
+  var shareable = picked && picked.value === 'shareable';
+  document.getElementById('shareSection').style.display = shareable ? 'block' : 'none';
+  if (shareable) loadShareUserList();
+}
+
+function loadShareUserList() {
+  var listEl = document.getElementById('shareUserList');
+  if (isDemoMode) {
+    listEl.textContent = 'Sharing needs a connected Google Sheet — not available in demo mode.';
+    return;
+  }
+  if (!hasUserCreds()) {
+    listEl.textContent = 'Log in first to see other users.';
+    return;
+  }
+  listEl.textContent = 'Loading users…';
+  apiCall({ action: 'listUsers' }).then(function (res) {
+    if (!(res && res.ok)) {
+      listEl.textContent = 'Could not load the user list.';
+      return;
+    }
+    var others = (res.users || []).filter(function (u) {
+      return u.toLowerCase() !== currentUserName.toLowerCase();
+    });
+    if (!others.length) {
+      listEl.textContent = 'No other users yet — once a teammate logs into this tool once, they\'ll show up here to share with.';
+      return;
+    }
+    listEl.innerHTML = others.map(function (u) {
+      return '<label style="display:inline-flex;align-items:center;gap:6px;margin:4px 14px 4px 0;font-weight:400;">' +
+        '<input type="checkbox" class="share-target" value="' + escapeHtml(u) + '"> ' + escapeHtml(u) + '</label>';
+    }).join('');
+  }).catch(function () {
+    listEl.textContent = 'Network error loading the user list.';
+  });
+}
+
+function getSelectedShareTargets() {
+  return Array.prototype.slice.call(document.querySelectorAll('.share-target:checked')).map(function (el) { return el.value; });
+}
+
+function describeShareResult(res) {
+  var parts = [];
+  if (res.addedTo && res.addedTo.length > 1) {
+    parts.push('Added for: ' + res.addedTo.join(', ') + '.');
+  }
+  if (res.skippedDuplicate && res.skippedDuplicate.length) {
+    parts.push('Already existed (so skipped, not duplicated) for: ' + res.skippedDuplicate.join(', ') + '.');
+  }
+  if (res.notFound && res.notFound.length) {
+    parts.push('Could not find user(s): ' + res.notFound.join(', ') + '.');
+  }
+  return parts.join('\n');
+}
+
+/* ======================= CITY LOOKUP ======================= */
+function onCityInput() {
+  var city = document.getElementById('f_city').value.trim().toLowerCase();
+  var hit = CITY_DB[city];
+  if (hit) {
+    document.getElementById('f_state').value = hit.state;
+  }
+}
+
+/* ======================= PHOTO ======================= */
+var currentPhotoThumbs = []; // array of small data-URL thumbnails, one per uploaded image
+
+function parseThumbsField(field) {
+  if (!field) return [];
+  try {
+    var parsed = JSON.parse(field);
+    if (Array.isArray(parsed)) return parsed;
+  } catch (e) {}
+  return [field]; // backward-compat: old rows stored a single plain data URL string
+}
+function getPrimaryThumb(field) {
+  var arr = parseThumbsField(field);
+  return arr.length ? arr[0] : '';
+}
+
+function renderPhotoPreview() {
+  var box = document.getElementById('photoPreview');
+  if (!currentPhotoThumbs.length) {
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+  box.style.display = 'flex';
+  box.innerHTML = currentPhotoThumbs.map(function (thumb, idx) {
+    return '<div class="photo-thumb-item"><img src="' + thumb + '">' +
+      '<button type="button" class="rm" title="Remove" onclick="removePhotoThumb(' + idx + ')">×</button></div>';
+  }).join('') + '<span style="font-size:12px;color:var(--muted);">' + currentPhotoThumbs.length + ' image' + (currentPhotoThumbs.length > 1 ? 's' : '') + ' attached</span>';
+}
+
+function removePhotoThumb(idx) {
+  currentPhotoThumbs.splice(idx, 1);
+  renderPhotoPreview();
+}
+
+async function onPhotoChange(evt) {
+  var files = Array.prototype.slice.call(evt.target.files || []);
+  if (!files.length) return;
+  for (var i = 0; i < files.length; i++) {
+    await addPhotoFile(files[i], i + 1, files.length);
+  }
+  evt.target.value = ''; // allow re-selecting the same file(s) later
+}
+
+function addPhotoFile(file, fileIndex, fileCount) {
+  return new Promise(function (resolve) {
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var img = new Image();
+      img.onload = function () {
+        var canvas = document.createElement('canvas');
+        var maxW = 160;
+        var scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        currentPhotoThumbs.push(canvas.toDataURL('image/jpeg', 0.6));
+        renderPhotoPreview();
+        runCardOcr(file, fileIndex, fileCount).then(resolve).catch(resolve);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function clearPhoto() {
+  currentPhotoThumbs = [];
+  document.getElementById('f_photo').value = '';
+  renderPhotoPreview();
+  var statusEl = document.getElementById('ocrStatus');
+  statusEl.style.display = 'none';
+  statusEl.textContent = '';
+  document.getElementById('ocrRawWrap').style.display = 'none';
+  document.getElementById('ocrRawText').style.display = 'none';
+  document.getElementById('ocrRawText').value = '';
+}
+
+/* ======================= Camera capture (mobile + laptop) ======================= */
+// Live in-browser camera capture, so a phone or laptop webcam can scan a
+// card directly instead of needing to take a photo in another app first and
+// then upload it. Uses getUserMedia for a live preview + capture, which
+// needs a "secure context" (https://, or localhost) — browsers block camera
+// access on plain file:// pages, which is how this tool is often opened
+// (per SETUP_INSTRUCTIONS, double-clicking index.html). When that happens,
+// or on any other getUserMedia failure (no camera, permission denied), we
+// fall back to a hidden file input with capture="environment", which opens
+// the device's native camera app directly on mobile (no JS media stream
+// needed, works regardless of https/file://) — on a laptop with no native
+// "camera app" concept, that fallback just opens the normal file picker,
+// same as the existing upload button.
+var cameraStream = null;
+var cameraFacingMode = 'environment';
+var cameraCaptureCount = 0;
+
+async function openCameraCapture() {
+  cameraCaptureCount = 0;
+  var statusEl = document.getElementById('cameraStatus');
+  statusEl.textContent = '';
+  document.getElementById('cameraOverlay').classList.add('open');
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showCameraFallback('Live camera preview isn\'t available in this browser/page (it needs the tool to be opened over https, not as a local file).');
+    return;
+  }
+
+  try {
+    await startCameraStream(cameraFacingMode);
+  } catch (err) {
+    var reason = (err && err.name === 'NotAllowedError') ? 'Camera permission was denied.'
+      : (err && err.name === 'NotFoundError') ? 'No camera was found on this device.'
+      : 'Couldn\'t access the camera (' + (err && err.message ? err.message : 'unknown error') + ').';
+    showCameraFallback(reason + ' Falling back to your device\'s camera/file picker instead.');
+  }
+}
+
+function showCameraFallback(message) {
+  // The overlay is about to close, so an error written inside it would never
+  // be seen — show it in the form's existing status line instead, which
+  // stays visible (this is the same element used for OCR progress).
+  closeCameraCapture();
+  var statusEl = document.getElementById('ocrStatus');
+  statusEl.style.display = 'block';
+  statusEl.style.color = 'var(--muted)';
+  statusEl.textContent = message;
+  // Trigger the OS-level camera/file picker as a substitute — still gets a
+  // photo into the same upload+OCR pipeline, just without the live preview.
+  document.getElementById('f_photo_camera_fallback').click();
+}
+
+async function startCameraStream(facingMode) {
+  stopCameraStream();
+  var stream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: facingMode },
+    audio: false
+  });
+  cameraStream = stream;
+  var video = document.getElementById('cameraVideo');
+  video.srcObject = stream;
+}
+
+function stopCameraStream() {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(function (t) { t.stop(); });
+    cameraStream = null;
+  }
+  var video = document.getElementById('cameraVideo');
+  if (video) video.srcObject = null;
+}
+
+async function switchCameraFacing() {
+  cameraFacingMode = (cameraFacingMode === 'environment') ? 'user' : 'environment';
+  try {
+    await startCameraStream(cameraFacingMode);
+  } catch (err) {
+    document.getElementById('cameraStatus').textContent = 'Couldn\'t switch camera — this device may only have one.';
+    cameraFacingMode = (cameraFacingMode === 'environment') ? 'user' : 'environment'; // revert
+  }
+}
+
+function capturePhotoFromCamera() {
+  var video = document.getElementById('cameraVideo');
+  if (!video || !video.videoWidth) {
+    document.getElementById('cameraStatus').textContent = 'Camera is still starting up — try again in a second.';
+    return;
+  }
+  var canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+  canvas.toBlob(function (blob) {
+    if (!blob) return;
+    cameraCaptureCount++;
+    var file = new File([blob], 'card-capture-' + cameraCaptureCount + '.jpg', { type: 'image/jpeg' });
+    var statusEl = document.getElementById('cameraStatus');
+    statusEl.textContent = '✓ Captured image ' + cameraCaptureCount + ' — scanning… (you can flip the card and capture again, or press Done)';
+    addPhotoFile(file, cameraCaptureCount, cameraCaptureCount).then(function () {
+      statusEl.textContent = '✓ Image ' + cameraCaptureCount + ' added — capture another (e.g. the back) or press Done.';
+    });
+  }, 'image/jpeg', 0.85);
+}
+
+function closeCameraCapture() {
+  stopCameraStream();
+  document.getElementById('cameraOverlay').classList.remove('open');
+}
+
+/* ======================= OCR (Tesseract.js) ======================= */
+var ocrWorker = null;
+async function getOcrWorker() {
+  if (!ocrWorker) {
+    ocrWorker = await Tesseract.createWorker('eng');
+    // Business cards have scattered, irregularly-placed text (name/title block,
+    // address block, logo) rather than one uniform paragraph — SPARSE_TEXT mode
+    // handles that layout far better than the default single-block assumption,
+    // and avoids merging unrelated text fragments onto the same "line".
+    var psmMode = (Tesseract.PSM && Tesseract.PSM.SPARSE_TEXT) ? Tesseract.PSM.SPARSE_TEXT : '11';
+    await ocrWorker.setParameters({ tessedit_pageseg_mode: psmMode });
+  }
+  return ocrWorker;
+}
+
+async function runCardOcr(file, fileIndex, fileCount) {
+  var multi = fileCount > 1;
+  var label = multi ? ('image ' + fileIndex + ' of ' + fileCount) : 'card';
+  var statusEl = document.getElementById('ocrStatus');
+  statusEl.style.display = 'block';
+  statusEl.style.color = 'var(--muted)';
+  statusEl.textContent = ocrWorker ? ('Reading ' + label + '…') : 'Loading OCR engine… (first time only, ~10-20s)';
+  try {
+    var worker = await getOcrWorker();
+    statusEl.textContent = 'Reading ' + label + '…';
+    var result = await worker.recognize(file, {}, { blocks: true });
+    var text = extractConfidentText(result && result.data);
+    var rawEl = document.getElementById('ocrRawText');
+    var sep = multi ? ('--- Image ' + fileIndex + ' ---\n') : '';
+    rawEl.value = rawEl.value ? (rawEl.value + '\n' + sep + text) : (sep + text);
+    document.getElementById('ocrRawWrap').style.display = 'block';
+    var parsed = parseCardText(text);
+    fillFormIfEmpty(parsed);
+    statusEl.style.color = 'var(--blue)';
+    statusEl.textContent = '✓ Scanned' + (multi ? ' (' + fileIndex + '/' + fileCount + ')' : '') + ' — review the fields below, OCR isn\'t perfect.';
+  } catch (err) {
+    statusEl.style.color = '#c0392b';
+    statusEl.textContent = 'Could not scan ' + label + ' automatically — please fill fields manually. (' + (err && err.message ? err.message : 'OCR error') + ')';
+  }
+}
+
+// Tesseract's layout analysis sometimes "reads" busy photo backgrounds (marble,
+// wood, fabric) as low-confidence garbage text. When per-line confidence scores
+// are available, drop the lines OCR itself wasn't sure about before we ever
+// hand the text to the field parser — this is far more reliable than trying to
+// pattern-match garbage out after the fact.
+function extractConfidentText(data) {
+  if (!data) return '';
+  var lines = data.lines;
+  if (lines && lines.length) {
+    var kept = lines
+      .filter(function (l) {
+        if (l.confidence == null || l.confidence >= 45) return true;
+        // Never drop a line just because confidence is low if it's clearly a
+        // phone number / pincode (a long digit run) — those are too valuable
+        // to lose, and a slightly-wrong digit is easy for the user to fix,
+        // whereas a missing phone number entirely is not.
+        var digits = (l.text || '').replace(/[^\d]/g, '');
+        return digits.length >= 7;
+      })
+      .map(function (l) { return (l.text || '').replace(/\n+$/, ''); })
+      .filter(function (t) { return t.trim().length > 0; });
+    if (kept.length) return kept.join('\n');
+  }
+  return data.text || '';
+}
+
+// Strips stray OCR punctuation/noise characters from the edges of a string
+// (e.g. a leading "|" misread from a logo, or a trailing ":" pulled in from a
+// neighboring text block) without touching legitimate internal punctuation
+// like "&", "-", "." in "Sales & Marketing" or "Neel Metal Products Ltd.".
+function trimJunk(s) {
+  var words = String(s || '').trim().split(/\s+/).filter(function (w) { return w.length > 0; });
+  // Drop leading junk tokens: a single stray letter (e.g. "i" / "i." picked up
+  // from a neighboring text block) or a token that's pure punctuation. Real
+  // title/company words ("Chief", "Senior", "VP") are never touched, since
+  // they're either multi-letter or an all-caps abbreviation.
+  while (words.length > 1) {
+    var bare = words[0].replace(/\.$/, '');
+    if (/^[a-z]$/.test(bare) || /^[^A-Za-z0-9]+$/.test(words[0])) { words.shift(); } else { break; }
+  }
+  // Drop trailing tokens that are pure punctuation (e.g. a stray ":" or "."
+  // pulled in from an adjacent text block) — but keep a trailing "." that's
+  // actually attached to a real word, like "Ltd." or "Inc.".
+  while (words.length > 1 && !/[A-Za-z0-9]/.test(words[words.length - 1])) {
+    words.pop();
+  }
+  if (words.length) {
+    words[0] = words[0].replace(/^[^A-Za-z0-9]+/, '');
+    words[words.length - 1] = words[words.length - 1].replace(/[^A-Za-z0-9.)]+$/, '');
+  }
+  return words.join(' ').trim();
+}
+
+function parseCardText(raw) {
+  var lines = raw.split('\n')
+    .map(function (l) { return l.replace(/[|»«•~^_`]+/g, ' ').replace(/\s{2,}/g, ' ').trim(); })
+    .filter(function (l) { return l.length > 0; });
+  var emailRe = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
+  var phoneRe = /(\+?\d[\d\s\-()]{8,}\d)/;
+  var websiteRe = /\b((https?:\/\/)?(www\.)?[a-zA-Z0-9-]+\.(com|in|co|org|net|io|tech|biz|info|store|app|dev|online|agency|digital|ai|me|cloud)\b\S*)/i;
+  var designationKeywords = ['vice president', 'managing director', 'business development', 'co-founder', 'manager', 'director', 'ceo', 'cto', 'cfo', 'coo', 'president', 'vp', 'founder', 'head', 'executive', 'engineer', 'consultant', 'sales', 'partner', 'proprietor', 'owner', 'officer', 'analyst', 'lead', 'associate', 'supervisor', 'representative'];
+  // ("co." was dropped — a trailing period can never satisfy a trailing word
+  // boundary, so as a whole-word match it could never fire anyway.)
+  var companyKeywords = ['pvt', 'ltd', 'llp', 'inc', 'corp', 'company', 'industries', 'enterprises', 'solutions', 'technologies', 'group', 'limited'];
+
+  // Short keywords like "cto"/"vp" must match as a whole word, not as a
+  // substring inside an unrelated word (e.g. "cto" inside "se-cto-r" /
+  // "Sector") — that exact false-positive is what broke this for a card
+  // with a street address containing "Sector".
+  function hasKeyword(lowerText, keyword) {
+    var esc = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp('\\b' + esc + '\\b', 'i').test(lowerText);
+  }
+
+  var email = '';
+  var phone = '';
+  var website = '';
+  var designation = '';
+  var company = '';
+  var name = '';
+  var usedLines = {};
+
+  lines.forEach(function (line, idx) {
+    if (!email) {
+      var m = line.match(emailRe);
+      if (m) { email = m[0]; usedLines[idx] = true; }
+    }
+  });
+
+  lines.forEach(function (line, idx) {
+    if (usedLines[idx]) return;
+    var m = line.match(websiteRe);
+    if (m && !email.includes(m[0])) { website = m[0]; usedLines[idx] = true; }
+  });
+
+  // Indian mobile numbers (10 digits, optionally prefixed +91/91/0) are
+  // matched against the *whole* scanned text rather than line-by-line. OCR
+  // sometimes splits a single printed number across two detected text lines
+  // (e.g. "Mobile :" on one, the digits on another, or a stray character
+  // wedged in from a nearby logo) — scanning the flattened text catches the
+  // number either way, and any line containing part of a match is excluded
+  // from the address leftovers so a stray digit doesn't end up there instead.
+  // The "[-\s]?" in the middle also covers the extremely common Indian print
+  // convention of grouping the 10 digits as 5+5 (e.g. "97481 48219").
+  var indiaMobileRe = /(?:\+?91[-\s]?)?[6-9]\d{4}[-\s]?\d{5}\b/g;
+  var flatForPhone = lines.join(' ').replace(/\b(mobile|mob|phone|ph|tel|telephone|contact|call)\b[:.\-]?/gi, ' ');
+  var mobileMatches = flatForPhone.match(indiaMobileRe) || [];
+  if (mobileMatches.length) {
+    var seenMobiles = {};
+    mobileMatches.forEach(function (mm) {
+      var bare = mm.replace(/[^\d]/g, '').slice(-10);
+      if (seenMobiles[bare]) return;
+      seenMobiles[bare] = true;
+      phone = phone ? phone + ', ' + mm : mm;
+      lines.forEach(function (line, idx) {
+        if (line.replace(/[^\d]/g, '').indexOf(bare) !== -1) usedLines[idx] = true;
+      });
+    });
+  }
+
+  // Fallback for numbers the India-specific pattern above didn't catch
+  // (landlines with STD codes, international formats, etc).
+  lines.forEach(function (line, idx) {
+    if (usedLines[idx]) return;
+    var digits = line.replace(/[^\d]/g, '');
+    if (digits.length >= 10 && digits.length <= 13) {
+      var m = line.match(phoneRe);
+      if (m) {
+        phone = phone ? phone + ', ' + m[0].trim() : m[0].trim();
+        usedLines[idx] = true;
+      }
+    }
+  });
+
+  // Designation: a line containing a known title keyword. trimJunk() cleans
+  // stray OCR artifacts off the edges without touching genuine prefix words,
+  // so "Chief Technology Officer" stays whole instead of getting truncated.
+  lines.forEach(function (line, idx) {
+    if (usedLines[idx] || designation) return;
+    var lower = line.toLowerCase();
+    for (var i = 0; i < designationKeywords.length; i++) {
+      if (hasKeyword(lower, designationKeywords[i])) {
+        designation = trimJunk(line);
+        usedLines[idx] = true;
+        break;
+      }
+    }
+  });
+
+  lines.forEach(function (line, idx) {
+    if (usedLines[idx] || company) return;
+    var lower = line.toLowerCase();
+    for (var i = 0; i < companyKeywords.length; i++) {
+      if (hasKeyword(lower, companyKeywords[i])) {
+        company = trimJunk(line);
+        usedLines[idx] = true;
+        // Company names that wrap onto two lines (e.g. "PASSIONATE SOLVER" /
+        // "TECHNOLOGIES") often only have the keyword on the second line —
+        // pull in the line right above it too, as long as that line doesn't
+        // look like a tagline/sentence (taglines have lowercase joining
+        // words like "with"/"and"/"for"; company name lines don't).
+        var prevIdx = idx - 1;
+        if (prevIdx >= 0 && !usedLines[prevIdx]) {
+          var prevLine = lines[prevIdx];
+          var looksLikeSentence = /\b(with|and|for|of|the|is|are|to)\b/i.test(prevLine) || /[!?]$/.test(prevLine);
+          if (prevLine.length >= 2 && prevLine.length <= 40 && !looksLikeSentence) {
+            company = trimJunk(prevLine) + ' ' + company;
+            usedLines[prevIdx] = true;
+          }
+        }
+        break;
+      }
+    }
+  });
+
+  // Name fallback: first remaining line that looks like an actual proper name
+  // — 2-4 capitalized-ish words, letters only (plus . ' -), no digits or
+  // symbols. This is intentionally strict: a wrong guess (blank field) is far
+  // less annoying to fix than a confidently-wrong garbled name.
+  var nameShapeRe = /^[A-Za-z][A-Za-z.'-]*(\s+[A-Za-z][A-Za-z.'-]*){1,3}$/;
+  for (var idx2 = 0; idx2 < lines.length; idx2++) {
+    if (usedLines[idx2]) continue;
+    var line2 = lines[idx2];
+    if (line2.length >= 5 && line2.length <= 40 && nameShapeRe.test(line2)) {
+      name = line2;
+      usedLines[idx2] = true;
+      break;
+    }
+  }
+
+  // If company still not found, take next reasonable unused line
+  if (!company) {
+    for (var idx3 = 0; idx3 < lines.length; idx3++) {
+      if (usedLines[idx3]) continue;
+      var line3 = lines[idx3];
+      if (line3.length >= 3 && line3.length <= 50 && !/^[\W\d]+$/.test(line3)) {
+        company = trimJunk(line3);
+        usedLines[idx3] = true;
+        break;
+      }
+    }
+  }
+
+  // Whatever's left over once name/designation/company/contact details are
+  // pulled out is, on a typical Indian business card, the postal address
+  // (plot/sector/street lines, pincode, etc.) — collect it rather than
+  // leaving it on the floor. Require an actual address "signal" (a comma, a
+  // 3+ digit run like a plot/sector number or pincode, or a common address
+  // keyword) so stray one-or-two-word OCR fragments (e.g. a logo mark read
+  // as "9 JBM.") don't get swept in just because they're unclassified.
+  var addressSignalRe = /,|\d{3,}|\b(plot|sector|road|street|floor|building|complex|industrial|estate|nagar|colony|phase|block|lane|tower|park|area|sidcul|iie|i\.i\.e|gali|marg|chowk|village|dist|district|near|opp)\b/i;
+  var addressParts = [];
+  lines.forEach(function (line, idx) {
+    if (usedLines[idx]) return;
+    if (line.length < 4 || /^[\W\d]+$/.test(line)) return;
+    if (company && line.toLowerCase() === company.toLowerCase()) return;
+    if (!addressSignalRe.test(line)) return;
+    addressParts.push(trimJunk(line));
+    usedLines[idx] = true;
+  });
+  var address = addressParts.join(', ');
+
+  // If any known city name (from the same lookup used for the map) appears
+  // anywhere in the scanned text, surface it so City can be auto-filled too.
+  var city = detectKnownCity(lines.join(' '));
+
+  return { name: name, company: company, designation: designation, phone: phone, email: email, website: website, address: address, city: city };
+}
+
+function detectKnownCity(text) {
+  var lower = ' ' + text.toLowerCase() + ' ';
+  var keys = Object.keys(CITY_DB).sort(function (a, b) { return b.length - a.length; });
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    var re = new RegExp('[^a-z]' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^a-z]', 'i');
+    if (re.test(lower)) return k;
+  }
+  return '';
+}
+
+function fillFormIfEmpty(parsed) {
+  var map = { name: 'f_name', company: 'f_company', designation: 'f_designation', phone: 'f_phone', email: 'f_email', address: 'f_address' };
+  Object.keys(map).forEach(function (key) {
+    var el = document.getElementById(map[key]);
+    if (el && !el.value && parsed[key]) {
+      el.value = parsed[key];
+    }
+  });
+  if (parsed.city) {
+    var cityEl = document.getElementById('f_city');
+    if (cityEl && !cityEl.value.trim()) {
+      var hit = CITY_DB[parsed.city];
+      cityEl.value = capitalize(parsed.city);
+      var stateEl = document.getElementById('f_state');
+      if (hit && stateEl && !stateEl.value) stateEl.value = hit.state;
+    }
+  }
+  if (parsed.website) {
+    var notesEl = document.getElementById('f_notes');
+    if (notesEl && notesEl.value.indexOf(parsed.website) === -1) {
+      notesEl.value = notesEl.value ? (notesEl.value + '\nWebsite: ' + parsed.website) : ('Website: ' + parsed.website);
+    }
+  }
+}
+
+function toggleOcrRaw() {
+  var ta = document.getElementById('ocrRawText');
+  ta.style.display = (ta.style.display === 'none' || !ta.style.display) ? 'block' : 'none';
+}
+
+/* ======================= FORM SUBMIT ======================= */
+function handleSubmit(evt) {
+  evt.preventDefault();
+  var id = document.getElementById('f_id').value;
+  var city = document.getElementById('f_city').value.trim();
+  var cityKey = city.toLowerCase();
+  var hit = CITY_DB[cityKey];
+  var state = document.getElementById('f_state').value || (hit ? hit.state : '');
+
+  var data = {
+    Name: document.getElementById('f_name').value.trim(),
+    Company: document.getElementById('f_company').value.trim(),
+    Designation: document.getElementById('f_designation').value.trim(),
+    Phone: document.getElementById('f_phone').value.trim(),
+    Email: document.getElementById('f_email').value.trim(),
+    Address: document.getElementById('f_address').value.trim(),
+    City: city,
+    State: state,
+    Segment: document.getElementById('f_segment').value,
+    SubSegment: document.getElementById('f_subsegment').value,
+    Lat: hit ? hit.lat : '',
+    Lng: hit ? hit.lng : '',
+    Notes: document.getElementById('f_notes').value.trim(),
+    DateMet: document.getElementById('f_datemet').value,
+    PhotoThumb: currentPhotoThumbs.length ? JSON.stringify(currentPhotoThumbs) : ''
+  };
+
+  if (isDemoMode) {
+    if (id) {
+      var idx = customers.findIndex(function (c) { return c.ID === id; });
+      if (idx > -1) customers[idx] = Object.assign({}, customers[idx], data);
+    } else {
+      data.ID = 'demo' + Date.now();
+      data.DateAdded = new Date().toISOString();
+      customers.push(data);
+    }
+    afterDataLoaded();
+    resetForm();
+    showTab('customers');
+    document.querySelector('[data-tab="customers"]').classList.add('active');
+    document.querySelector('[data-tab="add"]').classList.remove('active');
+    return;
+  }
+
+  var shareWithNames = [];
+  if (!id) {
+    var visibilityEl = document.querySelector('input[name="visibility"]:checked');
+    if (visibilityEl && visibilityEl.value === 'shareable') {
+      shareWithNames = getSelectedShareTargets();
+    }
+  }
+
+  var promise = id ? apiCall({ action: 'update', id: id, data: data }) : apiCall({ action: 'add', data: data, shareWithNames: shareWithNames });
+  document.getElementById('submitBtn').disabled = true;
+  document.getElementById('submitBtn').textContent = 'Saving…';
+  promise.then(function (res) {
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('submitBtn').textContent = 'Save Customer';
+    if (res && res.ok) {
+      var summary = !id ? describeShareResult(res) : '';
+      resetForm();
+      refreshAll();
+      showTab('customers');
+      document.querySelector('[data-tab="customers"]').classList.add('active');
+      document.querySelector('[data-tab="add"]').classList.remove('active');
+      if (summary) alert(summary);
+    } else if (res && res.authError) {
+      handleAuthError(res.error);
+    } else {
+      alert('Could not save: ' + (res && res.error ? res.error : 'unknown error'));
+    }
+  }).catch(function (err) {
+    document.getElementById('submitBtn').disabled = false;
+    document.getElementById('submitBtn').textContent = 'Save Customer';
+    alert('Network error saving customer: ' + err.message);
+  });
+}
+
+function resetForm() {
+  document.getElementById('custForm').reset();
+  document.getElementById('f_id').value = '';
+  document.getElementById('formTitle').textContent = 'Add Customer';
+  document.getElementById('submitBtn').textContent = 'Save Customer';
+  document.getElementById('f_datemet').valueAsDate = new Date();
+  clearPhoto();
+  onSegmentChange();
+  document.getElementById('visibilitySection').style.display = '';
+  document.getElementById('shareSection').style.display = 'none';
+  document.getElementById('shareUserList').innerHTML = '';
+}
+
+function editCustomer(id) {
+  var c = customers.find(function (x) { return x.ID === id; });
+  if (!c) return;
+  document.getElementById('f_id').value = c.ID;
+  document.getElementById('f_name').value = c.Name || '';
+  document.getElementById('f_company').value = c.Company || '';
+  document.getElementById('f_designation').value = c.Designation || '';
+  document.getElementById('f_phone').value = c.Phone || '';
+  document.getElementById('f_email').value = c.Email || '';
+  document.getElementById('f_address').value = c.Address || '';
+  document.getElementById('f_city').value = c.City || '';
+  document.getElementById('f_state').value = c.State || '';
+  document.getElementById('f_segment').value = c.Segment || '';
+  onSegmentChange();
+  document.getElementById('f_subsegment').value = c.SubSegment || '';
+  document.getElementById('f_notes').value = c.Notes || '';
+  document.getElementById('f_datemet').value = c.DateMet ? c.DateMet.substring(0,10) : '';
+  currentPhotoThumbs = parseThumbsField(c.PhotoThumb);
+  renderPhotoPreview();
+  document.getElementById('formTitle').textContent = 'Edit Customer';
+  document.getElementById('submitBtn').textContent = 'Update Customer';
+  // Sharing only applies when first adding a contact — editing only ever
+  // touches your own existing copy, so hide the option entirely here.
+  document.getElementById('visibilitySection').style.display = 'none';
+  document.getElementById('shareSection').style.display = 'none';
+  showTab('add');
+  document.querySelector('[data-tab="add"]').classList.add('active');
+  document.querySelector('[data-tab="customers"]').classList.remove('active');
+}
+
+function deleteCustomer(id) {
+  if (!confirm('Delete this customer? This cannot be undone.')) return;
+  if (isDemoMode) {
+    customers = customers.filter(function (c) { return c.ID !== id; });
+    afterDataLoaded();
+    return;
+  }
+  apiCall({ action: 'delete', id: id }).then(function (res) {
+    if (res && res.ok) refreshAll();
+    else if (res && res.authError) handleAuthError(res.error);
+    else alert('Could not delete: ' + (res && res.error ? res.error : 'unknown error'));
+  });
+}
+
+/* ======================= STATS ======================= */
+function renderStats() {
+  var total = customers.length;
+  var states = new Set(customers.map(function (c) { return c.State; }).filter(Boolean));
+  var cities = new Set(customers.map(function (c) { return (c.City||'').toLowerCase(); }).filter(Boolean));
+  var bySeg = {};
+  customers.forEach(function (c) { bySeg[c.Segment] = (bySeg[c.Segment]||0)+1; });
+  var topSeg = Object.keys(bySeg).sort(function(a,b){return bySeg[b]-bySeg[a];})[0] || '—';
+
+  document.getElementById('statsRow').innerHTML =
+    statCard(total, 'Total Customers') +
+    statCard(states.size, 'States Covered') +
+    statCard(cities.size, 'Cities Covered') +
+    statCard(topSeg, 'Top Segment');
+}
+function statCard(num, label) {
+  return '<div class="stat-card"><div class="num">'+num+'</div><div class="label">'+label+'</div></div>';
+}
+
+/* ======================= TABLE ======================= */
+function renderTable() {
+  var q = (document.getElementById('searchBox').value || '').toLowerCase();
+  var seg = document.getElementById('segFilter').value;
+  var state = document.getElementById('stateFilter').value;
+
+  var rows = customers.filter(function (c) {
+    if (seg && c.Segment !== seg) return false;
+    if (state && c.State !== state) return false;
+    if (q) {
+      var hay = [c.Name,c.Company,c.City,c.Designation].join(' ').toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }).sort(function(a,b){ return (b.DateMet||'').localeCompare(a.DateMet||''); });
+
+  var body = document.getElementById('tableBody');
+  document.getElementById('emptyState').style.display = rows.length ? 'none' : '';
+  body.innerHTML = rows.map(function (c) {
+    var color = SEG_COLORS[c.Segment] || '#7f8c8d';
+    var primaryThumb = getPrimaryThumb(c.PhotoThumb);
+    var thumb = primaryThumb ? '<img class="thumb" src="'+primaryThumb+'">' : '';
+    return '<tr>'+
+      '<td class="name-cell">'+thumb+'<strong>'+escapeHtml(c.Name)+'</strong></td>'+
+      '<td>'+escapeHtml(c.Designation||'—')+'</td>'+
+      '<td>'+escapeHtml(c.Company||'—')+'</td>'+
+      '<td>'+escapeHtml(c.City||'—')+(c.State ? ', '+escapeHtml(c.State):'')+'</td>'+
+      '<td><span class="seg-badge" style="background:'+color+'">'+escapeHtml(c.Segment||'Other')+'</span>'+(c.SubSegment ? '<br><span style="font-size:11px;color:var(--muted);">'+escapeHtml(c.SubSegment)+'</span>' : '')+'</td>'+
+      '<td>'+escapeHtml(c.Phone||'—')+'</td>'+
+      '<td>'+escapeHtml(c.DateMet||'—')+'</td>'+
+      '<td><button class="icon-btn qr" onclick="showQrCode(\''+c.ID+'\')">QR</button>'+
+          '<button class="icon-btn edit" onclick="editCustomer(\''+c.ID+'\')">Edit</button>'+
+          '<button class="icon-btn del" onclick="deleteCustomer(\''+c.ID+'\')">Delete</button></td>'+
+    '</tr>';
+  }).join('');
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function (m) {
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m];
+  });
+}
+
+/* ======================= QR CODE (save contact to phone) ======================= */
+// vCard 3.0 special characters (backslash, comma, semicolon, newline) must be
+// backslash-escaped, or phones can mis-parse the card (e.g. truncate a field
+// at an unescaped comma).
+function vcardEscape(s) {
+  return String(s || '')
+    .replace(/\\/g, '\\\\')
+    .replace(/\n/g, '\\n')
+    .replace(/,/g, '\\,')
+    .replace(/;/g, '\\;');
+}
+
+// `opts` lets the caller drop the least-essential fields to shrink the
+// payload — used by showQrCode()'s overflow fallback below. Name/company/
+// title/phone/email are always kept since those are the whole point of
+// "save to contacts"; Notes and Address are the first things trimmed.
+function buildVCard(c, opts) {
+  opts = opts || {};
+  var lines = ['BEGIN:VCARD', 'VERSION:3.0'];
+  var fullName = (c.Name || '').toString().trim();
+  lines.push('FN:' + vcardEscape(fullName || 'Unknown'));
+  // Phones (especially iOS) build the big "name" shown on the scan preview
+  // from the structured N field (Family;Given;...), not FN — FN alone is
+  // only used as a fallback label in some parsers. Without N, a contact
+  // with no separately-parsed name can end up displaying Title/Company as
+  // its only visible heading, which is what was happening here. Splitting
+  // on the last space is a reasonable guess for "Given... Family" naming.
+  var nameParts = fullName.split(/\s+/).filter(Boolean);
+  var family = nameParts.length > 1 ? nameParts[nameParts.length - 1] : (nameParts[0] || '');
+  var given = nameParts.length > 1 ? nameParts.slice(0, -1).join(' ') : '';
+  lines.push('N:' + vcardEscape(family) + ';' + vcardEscape(given) + ';;;');
+  if (c.Company) lines.push('ORG:' + vcardEscape(c.Company));
+  if (c.Designation) lines.push('TITLE:' + vcardEscape(c.Designation));
+  if (c.Phone) {
+    // Phone often comes back as a JS number, not a string — a sheet cell
+    // containing only digits gets auto-typed as Number by Google Sheets —
+    // so .split() isn't safe to call directly without coercing it first.
+    var phones = String(c.Phone).split(',').map(function (p) { return p.trim(); }).filter(Boolean);
+    if (opts.onlyFirstPhone) phones = phones.slice(0, 1);
+    phones.forEach(function (p) { lines.push('TEL;TYPE=CELL:' + vcardEscape(p)); });
+  }
+  if (c.Email) lines.push('EMAIL;TYPE=INTERNET:' + vcardEscape(c.Email));
+  if (!opts.skipAddress && (c.Address || c.City || c.State)) {
+    // ADR field order per vCard spec: PO Box;Extended;Street;City;State;Postal;Country
+    lines.push('ADR;TYPE=WORK:;;' + vcardEscape(c.Address || '') + ';' + vcardEscape(c.City || '') + ';' + vcardEscape(c.State || '') + ';;');
+  }
+  if (!opts.skipNotes) {
+    var noteParts = [];
+    if (c.Segment) noteParts.push('Segment: ' + c.Segment + (c.SubSegment ? ' (' + c.SubSegment + ')' : ''));
+    if (c.Notes) noteParts.push(String(c.Notes).slice(0, opts.shortNotes ? 60 : 200));
+    if (noteParts.length) lines.push('NOTE:' + vcardEscape(noteParts.join(' | ')));
+  }
+  lines.push('END:VCARD');
+  return lines.join('\r\n');
+}
+
+function showQrCode(id) {
+  var c = customers.find(function (x) { return x.ID === id; });
+  if (!c) return;
+
+  // Show the panel first, no matter what — if QR generation fails below for
+  // any reason (e.g. the qrcodejs library didn't load), the user sees an
+  // explicit error message right here instead of the button silently doing
+  // nothing, which is impossible to diagnose from the outside.
+  document.getElementById('qrContactName').textContent = c.Name || 'Contact';
+  var panel = document.getElementById('qrPanel');
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  var container = document.getElementById('qrCodeContainer');
+  container.innerHTML = '';
+  try {
+    if (typeof QRCode === 'undefined') {
+      throw new Error('The QR code library didn\'t load (it loads from the internet the first time you use it — check your connection and try again).');
+    }
+    renderQrWithAutoSize(container, c);
+  } catch (err) {
+    container.innerHTML = '<p style="color:#dc2626;font-size:13px;margin:0;">Could not generate the QR code: ' + escapeHtml(err.message) + '</p>';
+  }
+}
+
+// qrcodejs (the davidshimjs build we load) silently IGNORES any explicit
+// "typeNumber" option — makeCode() always recomputes its own typeNumber
+// internally from the text length, so passing one does nothing. The actual
+// lever that matters is correctLevel: "H" (its default, highest error
+// correction = lowest data capacity) is what caused "code length overflow"
+// for contacts with a full address + notes; "L" (lowest correction, highest
+// capacity — fine here since this is a clean digital QR, not a printed card
+// being scanned in poor light) gives ~4x more room and covers the vast
+// majority of contacts. For the rare contact that's still too long even at
+// L (very long notes/address), progressively drop the least-essential
+// vCard fields and retry — that's the only thing that reliably shrinks the
+// payload, since the library has no real "auto-size" of its own.
+function renderQrWithAutoSize(container, c) {
+  var attempts = [
+    {},
+    { shortNotes: true },
+    { skipNotes: true },
+    { skipNotes: true, skipAddress: true },
+    { skipNotes: true, skipAddress: true, onlyFirstPhone: true }
+  ];
+  for (var i = 0; i < attempts.length; i++) {
+    try {
+      container.innerHTML = '';
+      new QRCode(container, {
+        text: buildVCard(c, attempts[i]),
+        width: 220,
+        height: 220,
+        colorDark: '#0f172a',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.L
+      });
+      return;
+    } catch (err) {
+      if (i === attempts.length - 1) throw err;
+      // else: still too long even after trimming — drop more and retry
+    }
+  }
+}
+
+function closeQrPanel() {
+  document.getElementById('qrPanel').style.display = 'none';
+}
+
+function downloadQrCode() {
+  var canvas = document.querySelector('#qrCodeContainer canvas');
+  if (!canvas) { alert('QR code isn\'t ready yet — try again in a moment.'); return; }
+  var safeName = (document.getElementById('qrContactName').textContent || 'contact').replace(/[^a-z0-9]+/gi, '_');
+  var link = document.createElement('a');
+  link.download = 'QR_' + safeName + '.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+/* ======================= MAP ======================= */
+function initMap() {
+  map = L.map('map', { scrollWheelZoom: true }).setView([22.5, 80], 5);
+  // Using CARTO's free basemap tiles rather than OSM's own tile servers —
+  // OSM's volunteer-run servers actively block requests that don't come
+  // with a normal web referer (e.g. the tool opened as a local file://
+  // page), which shows up as a hard "Access blocked" tile error. CARTO's
+  // tiles are built for exactly this kind of embedded/local usage and don't
+  // have that restriction; no API key needed. "Voyager" is CARTO's full-
+  // color style (green terrain, blue water, varied roads) rather than the
+  // flat grey "light_all" style, since a plain greyscale map made it harder
+  // to tell the basemap apart from the customer pins.
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    subdomains: 'abcd',
+    maxZoom: 19,
+    detectRetina: true
+  }).addTo(map);
+  markerLayer = L.layerGroup().addTo(map);
+
+  var legend = document.getElementById('legend');
+  legend.innerHTML = SEGMENTS.map(function (s) {
+    return '<span><span class="dot" style="background:'+SEG_COLORS[s]+'"></span>'+s+'</span>';
+  }).join('');
+}
+
+function customerPopupHtml(c, color) {
+  return '<strong>'+escapeHtml(c.Name)+'</strong><br>'+
+    escapeHtml(c.Designation||'') + (c.Designation && c.Company ? ', ' : '') + escapeHtml(c.Company||'') + '<br>'+
+    '<span style="color:'+color+';font-weight:600;">'+escapeHtml(c.Segment||'')+'</span>'+
+    (c.SubSegment ? ' <span style="color:var(--muted);font-size:11px;">('+escapeHtml(c.SubSegment)+')</span>' : '') + '<br>'+
+    escapeHtml(c.City||'')+', '+escapeHtml(c.State||'')+'<br>'+
+    (c.Phone ? '📞 '+escapeHtml(c.Phone)+'<br>' : '') +
+    (c.Email ? '✉️ '+escapeHtml(c.Email) : '');
+}
+
+function renderMap() {
+  markerLayer.clearLayers();
+  var bounds = [];
+
+  // Group customers sharing (essentially) the same coordinates — typically
+  // everyone tagged with the same city — so the map shows one pin with a
+  // cumulative count instead of stacking identical markers on top of each
+  // other. Rounding to 3 decimals (~110m) groups same-city pins together
+  // while still keeping genuinely different locations separate.
+  var groups = {};
+  customers.forEach(function (c) {
+    var lat = parseFloat(c.Lat), lng = parseFloat(c.Lng);
+    if (!lat || !lng) {
+      var hit = CITY_DB[(c.City||'').toLowerCase().trim()];
+      if (hit) { lat = hit.lat; lng = hit.lng; }
+    }
+    if (!lat || !lng) return;
+    var key = lat.toFixed(3) + ',' + lng.toFixed(3);
+    if (!groups[key]) groups[key] = { lat: lat, lng: lng, customers: [] };
+    groups[key].customers.push(c);
+  });
+
+  Object.keys(groups).forEach(function (key) {
+    var g = groups[key];
+    var n = g.customers.length;
+
+    // Color the pin by whichever segment is most common among the contacts
+    // at this location (with a single contact, that's just their segment).
+    var segCounts = {};
+    g.customers.forEach(function (c) { var s = c.Segment || 'Other'; segCounts[s] = (segCounts[s] || 0) + 1; });
+    var dominantSeg = Object.keys(segCounts).sort(function (a, b) { return segCounts[b] - segCounts[a]; })[0];
+    var color = SEG_COLORS[dominantSeg] || '#7f8c8d';
+
+    var size = n > 1 ? 32 : 18;
+    var icon = L.divIcon({
+      className: 'cluster-pin',
+      html: '<div class="cluster-pin-inner" style="background:'+color+';width:'+size+'px;height:'+size+'px;">'+(n > 1 ? n : '')+'</div>',
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2]
+    });
+
+    var popupHtml;
+    if (n === 1) {
+      popupHtml = customerPopupHtml(g.customers[0], color);
+    } else {
+      popupHtml = '<div class="map-popup-list"><div style="font-weight:700;margin-bottom:4px;">'+n+' contacts here</div>' +
+        g.customers.map(function (c) {
+          var cColor = SEG_COLORS[c.Segment] || '#7f8c8d';
+          return '<div class="item">' + customerPopupHtml(c, cColor) + '</div>';
+        }).join('') +
+        '</div>';
+    }
+
+    L.marker([g.lat, g.lng], { icon: icon })
+      .bindPopup(popupHtml, { maxWidth: 260 })
+      .addTo(markerLayer);
+    bounds.push([g.lat, g.lng]);
+  });
+
+  if (bounds.length) {
+    map.fitBounds(bounds, { padding: [30,30], maxZoom: 8 });
+  }
+}
+</script>
+</body>
+</html>
